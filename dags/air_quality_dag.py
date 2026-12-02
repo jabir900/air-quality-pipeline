@@ -16,8 +16,9 @@ with DAG(
     dag_id="air_quality_pipeline",
     description="Fetch, clean and store Nigerian air quality data daily",
     start_date=datetime(2026, 11, 25),
-    schedule="@daily",
+    schedule=None,
     catchup=False,
+    max_active_runs=1,
     default_args=default_args,
     tags=["air-quality"],
 ) as dag:
@@ -30,9 +31,13 @@ with DAG(
         task_id="transform",
         bash_command=f"cd {PROJECT_DIR} && {PYTHON} transform/transform_all.py",
     )
+    quality = BashOperator(
+        task_id="quality_checks",
+        bash_command=f"cd {PROJECT_DIR} && {PYTHON} quality/check_clean.py",
+    )
     load = BashOperator(
         task_id="load",
         bash_command=f"cd {PROJECT_DIR} && {PYTHON} load/load_postgres.py",
     )
 
-    extract >> transform >> load
+    extract >> transform >> quality >> load
