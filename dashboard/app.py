@@ -98,4 +98,8 @@ rank = (
     .sort_values("avg_pm25", ascending=False)
 )
 st.caption(f"Days with daily-average PM2.5 above the WHO guideline ({WHO_GUIDELINE_PM25} µg/m³)")
-st.dataframe(rank, use_container_width=True)
+rank_display = rank.rename(columns={
+    "avg_pm25": "Average PM2.5 (µg/m³)",
+    "days_over_guideline": f"Days above WHO guideline ({WHO_GUIDELINE_PM25} µg/m³)",
+})
+st.dataframe(rank_display, use_container_width=True)
